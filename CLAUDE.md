@@ -15,7 +15,9 @@ visible and hourly, and comparing its `build` id with the `__BUILD_ID__` baked i
 (`src/useAppUpdate.ts`). If either side is removed or renamed, the check silently reports
 "up to date" forever. The app must never reload by itself: a reload discards uploaded CVs and
 extraction results, so it only offers a reload (`src/components/UpdatePrompt.tsx`). Ask the owner
-before adding a service worker.
+before adding a service worker. The app is installable with a manifest only (`public/manifest.webmanifest`,
+linked with `crossorigin="use-credentials"` because it sits behind Cloudflare Access); Chrome and Edge don't
+need a service worker for that.
 
 ## Hosting, login and data
 
@@ -59,4 +61,7 @@ before adding a service worker.
   documents are combined into one profile (`worker/extract.ts`). The owner binds files in the BIND CVs
   pop-up; name similarity (`src/services/bindSuggestions.ts`) only ever suggests, because two people can
   share a name. Never bind automatically. Failed bound files share a `group_id` and are retried together.
+- Usage totals: the Worker counts every Claude response (failed and declined ones are billed too) and,
+  when an extraction request carries `searchId`, adds it to that search's totals (`searches.input_tokens`,
+  `output_tokens`, `cost_usd`, `cv_reads`). The pages show the same numbers via `UsageSummary`.
 - Build output (`dist/`) is not committed.
