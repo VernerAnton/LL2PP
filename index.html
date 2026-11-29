@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- Installable as an app (Chrome/Edge "Install"). The app is behind Cloudflare Access, so the
+         manifest must be fetched with the login cookie: crossorigin="use-credentials". No service worker. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2a2a2a" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LL2PP - LongList to PowerPoint</title>
     <script type="module" src="/src/main.tsx"></script>
