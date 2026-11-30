@@ -403,7 +403,6 @@ export function SearchesPage({ clients, thinkingLevel, concurrencyLevel, theme }
       const fresh = picked.filter((f) => !have.has(`${f.name}|${f.size}`));
       return [...current, ...fresh.map((file) => ({ id: crypto.randomUUID(), files: [file] }))];
     });
-    setUploaderKey((k) => k + 1); // ready for the next pick
   };
 
   const handleProcess = async () => {
@@ -524,7 +523,7 @@ export function SearchesPage({ clients, thinkingLevel, concurrencyLevel, theme }
         <div style={{ ...hint, marginBottom: '1rem' }}>
           Upload a batch of individual CV PDFs. Each one is extracted and saved to this search as soon as it's done.
         </div>
-        <FileUploader key={uploaderKey} onFileSelect={addFiles} theme={theme} disabled={processing} parseMode="individual" />
+        <FileUploader key={uploaderKey} onFileSelect={addFiles} theme={theme} disabled={processing} parseMode="individual" showSelection={false} />
 
         {entries.length > 0 && (
           <div style={{ marginBottom: '1rem' }}>
