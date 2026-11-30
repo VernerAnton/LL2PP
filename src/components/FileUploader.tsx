@@ -1,16 +1,21 @@
 import { useState, DragEvent } from 'react';
 import type { ParseMode } from '../types';
+import { expandSelection, isZip } from '../services/zipService';
 
 interface FileUploaderProps {
   onFileSelect: (files: File[]) => void;
   theme: 'light' | 'dark';
   disabled?: boolean;
   parseMode: ParseMode;
+  /** false: don't show the picked files here (the page lists them itself); each pick then just adds */
+  showSelection?: boolean;
 }
 
-export function FileUploader({ onFileSelect, theme, disabled = false, parseMode }: FileUploaderProps) {
+export function FileUploader({ onFileSelect, theme, disabled = false, parseMode, showSelection = true }: FileUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [unzipping, setUnzipping] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const allowMultiple = parseMode === 'individual';
 
@@ -23,38 +28,44 @@ export function FileUploader({ onFileSelect, theme, disabled = false, parseMode 
     setIsDragging(false);
   };
 
+  /** PDFs are used as they are; zips are unzipped here in the browser and their PDFs used */
+  const handleFiles = async (files: File[]) => {
+    if (disabled || files.length === 0) return;
+    setNotice(null);
+    let pdfs: File[];
+    let skipped: string[];
+    try {
+      setUnzipping(files.some(isZip));
+      ({ pdfs, skipped } = await expandSelection(files));
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : String(e));
+      return;
+    } finally {
+      setUnzipping(false);
+    }
+
+    if (pdfs.length === 0) {
+      setNotice(skipped.length ? `No PDF files found. Skipped: ${skipped.join(', ')}` : 'Please upload PDF files or a zip of PDFs');
+      return;
+    }
+    const filesToSelect = allowMultiple ? pdfs : [pdfs[0]];
+    const notes: string[] = [];
+    if (!allowMultiple && pdfs.length > 1) notes.push(`Longlist mode uses one PDF: using ${pdfs[0].name} (${pdfs.length} found)`);
+    if (skipped.length) notes.push(`Skipped: ${skipped.join(', ')}`);
+    setNotice(notes.length ? notes.join('. ') : null);
+    if (showSelection) setSelectedFiles(filesToSelect);
+    onFileSelect(filesToSelect);
+  };
+
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
-
-    if (disabled) return;
-
-    const files = Array.from(e.dataTransfer.files);
-    const pdfFiles = files.filter(f => f.type === 'application/pdf');
-
-    if (pdfFiles.length > 0) {
-      const filesToSelect = allowMultiple ? pdfFiles : [pdfFiles[0]];
-      setSelectedFiles(filesToSelect);
-      onFileSelect(filesToSelect);
-    } else {
-      alert('Please upload PDF files');
-    }
+    void handleFiles(Array.from(e.dataTransfer.files));
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files;
-    if (fileList && fileList.length > 0) {
-      const filesArray = Array.from(fileList);
-      const pdfFiles = filesArray.filter(f => f.type === 'application/pdf');
-
-      if (pdfFiles.length > 0) {
-        const filesToSelect = allowMultiple ? pdfFiles : [pdfFiles[0]];
-        setSelectedFiles(filesToSelect);
-        onFileSelect(filesToSelect);
-      } else {
-        alert('Please upload PDF files');
-      }
-    }
+    void handleFiles(Array.from(e.target.files ?? []));
+    e.target.value = ''; // so picking the same file again still registers
   };
 
   const borderColor = theme === 'dark' ? '#e0e0e0' : '#2a2a2a';
@@ -96,7 +107,7 @@ export function FileUploader({ onFileSelect, theme, disabled = false, parseMode 
       >
         <input
           type="file"
-          accept=".pdf"
+          accept=".pdf,.zip,application/pdf,application/zip"
           multiple={allowMultiple}
           onChange={handleFileInput}
           disabled={disabled}
@@ -119,7 +130,7 @@ export function FileUploader({ onFileSelect, theme, disabled = false, parseMode 
           📄
         </div>
 
-        {selectedFiles.length > 0 ? (
+        {selectedFiles.length > 0 && !unzipping ? (
           <>
             <div style={{
               fontWeight: 'bold',
@@ -152,7 +163,7 @@ export function FileUploader({ onFileSelect, theme, disabled = false, parseMode 
               color: textColor,
               pointerEvents: 'none'
             }}>
-              {allowMultiple ? 'Drag & drop PDF files here' : 'Drag & drop PDF file here'}
+              {unzipping ? 'Unzipping…' : allowMultiple ? 'Drag & drop PDF files (or a zip) here' : 'Drag & drop the PDF (or a zip) here'}
             </div>
             <div style={{
               fontSize: '0.75rem',
@@ -173,10 +184,15 @@ export function FileUploader({ onFileSelect, theme, disabled = false, parseMode 
         color: textColor
       }}>
         {allowMultiple
-          ? 'Upload one or more PDF files (Individual mode)'
-          : 'Upload one PDF file (Longlist mode)'
+          ? 'Upload one or more PDF files, or zips of PDFs: they are unzipped on this computer (Individual mode)'
+          : 'Upload one PDF file, or a zip containing it (Longlist mode)'
         }
       </div>
+      {notice && (
+        <div data-testid="upload-notice" style={{ fontSize: '0.75rem', marginTop: '0.5rem', color: '#ff6b6b' }}>
+          {notice}
+        </div>
+      )}
     </div>
   );
 }

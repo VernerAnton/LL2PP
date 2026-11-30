@@ -64,4 +64,6 @@ need a service worker for that.
 - Usage totals: the Worker counts every Claude response (failed and declined ones are billed too) and,
   when an extraction request carries `searchId`, adds it to that search's totals (`searches.input_tokens`,
   `output_tokens`, `cost_usd`, `cv_reads`). The pages show the same numbers via `UsageSummary`.
+- Zips are unzipped in the browser (`src/services/zipService.ts`, JSZip): only the PDFs inside are used and the
+  zip is never uploaded. File names fall back from UTF-8 to code page 437 (Windows zips), so Finnish names survive.
 - Build output (`dist/`) is not committed.
