@@ -20,7 +20,7 @@ LL2PP reads CV PDFs (one longlist PDF or individual CVs), uses Claude to extract
 - **Saved searches** for individual CVs that arrive in batches: create a search (name, client, position, extra details), add CVs over days or weeks, reorder/edit/remove candidates, download the deck any time, then **Finish & delete**. Each CV is saved as extracted data only, as soon as it's processed.
 - **Slide design** (DESIGN tab): replace the first, candidate and last slide backgrounds and drag every text box into place. The slide size (4:3 or 16:9 widescreen) follows the images' proportions. The original template in `public/assets/` is the built-in design.
 - **Name the file**: DOWNLOAD .PPTX asks for a file name, pre-filled with a suggestion ("Longlist - position - date", or the search's name and date); characters Windows doesn't allow are replaced.
-- **PowerPoint output** generated in the browser with PptxGenJS, using the current slide design, already formatted as the old PowerPoint macro used to leave it: bold institutions with bulleted degrees, Calibri throughout, and the Suorahakutoimisto Yellow theme. No macro step needed.
+- **PowerPoint output** generated in the browser with PptxGenJS, using the current slide design, already formatted as the old PowerPoint macro used to leave it: bold institutions with bulleted degrees, Calibri throughout, and the Suorahakutoimisto Yellow theme. Shrinking overflowing text to fit is done by PowerPoint itself: the LL2PP PowerPoint add-in (set up once per computer from the footer link, `/addin/`) does it automatically when a deck made by LL2PP opens.
 - **Cost tracking**: input/output tokens, estimated cost and number of Claude calls, counting failed and retried CVs too. Longlist runs show it until reset; each saved search keeps running totals (shown on the search and its list row) until it's deleted.
 - **Installable as an app**: Chrome/Edge offer "Install LL2PP" (web app manifest, icons in `public/icons/`). It opens in its own window with its own icon. There is no service worker, so it always runs the latest version and needs to be online.
 - **Version stamp and update notice**: the footer shows the app version (`V1`, …) and build; an open tab offers a reload when a newer build is deployed.
@@ -86,7 +86,7 @@ src/
 │   ├── imageTools.ts            # SVG conversion, auto-trim, crop
 │   ├── firstSlide.ts            # First slide geometry, date format
 │   ├── slideGenerator.ts        # PPTX generation
-│   ├── pptxFinish.ts            # Theme + bullet font finishing (replaces the old macro)
+│   ├── pptxFinish.ts            # Theme + bullet font finishing, add-in marker
 │   └── …
 ├── shared/apiTypes.ts           # Types shared by the app and the Worker
 ├── shared/design.ts             # Slide design: sizes, built-in design, validation

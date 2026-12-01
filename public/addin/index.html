@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LL2PP PowerPoint add-in</title>
+  <style>
+    :root { --bg: #fefdfb; --fg: #2a2a2a; --muted: #666; --box: #f5f2ea; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --fg: #e0e0e0; --muted: #aaa; --box: #2a2a2a; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: 'Courier New', monospace; line-height: 1.55; }
+    main { max-width: 760px; margin: 0 auto; padding: 2rem 16px 4rem; }
+    h1 { font-size: 1.3rem; letter-spacing: 0.08em; }
+    h2 { font-size: 1rem; letter-spacing: 0.08em; margin-top: 2.25rem; }
+    ol { padding-left: 1.4rem; }
+    li { margin-bottom: 0.85rem; }
+    kbd, .ui { background: var(--box); border: 1px solid var(--fg); padding: 0 0.3rem; font-family: inherit; font-size: 0.9em; }
+    kbd { white-space: nowrap; }
+    .downloads { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.5rem 0; }
+    .downloads a { color: var(--fg); border: 2px solid var(--fg); padding: 0.45rem 0.9rem; font-weight: bold; text-decoration: none; box-shadow: 3px 3px 0 var(--fg); }
+    .note { color: var(--muted); font-size: 0.85rem; }
+    .box { border: 2px solid var(--fg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>[ LL2PP POWERPOINT ADD-IN ]</h1>
+  <p>
+    Decks from LL2PP already have the theme, bold schools and bullets. The one thing only PowerPoint
+    can do is shrink text that overflows its box. This add-in does that by itself whenever you open a
+    deck made by LL2PP, so you no longer need to run the macro.
+  </p>
+  <p class="note">Set it up once on each computer (about 5 minutes). PowerPoint for Windows.</p>
+
+  <h2>SET UP</h2>
+  <ol>
+    <li>
+      Download both files:
+      <div class="downloads">
+        <a href="LL2PPFormat.bas" download>⬇ LL2PPFormat.bas</a>
+        <a href="AppEvents.cls" download>⬇ AppEvents.cls</a>
+      </div>
+    </li>
+    <li>Open PowerPoint and create a <b>blank presentation</b>.</li>
+    <li>Press <kbd>Alt</kbd> + <kbd>F11</kbd> (on some laptops <kbd>Fn</kbd> + <kbd>Alt</kbd> + <kbd>F11</kbd>). The VBA editor opens.</li>
+    <li>
+      In the VBA editor choose <span class="ui">File › Import File…</span>, pick <b>LL2PPFormat.bas</b> from your
+      Downloads folder and click Open. Do the same again for <b>AppEvents.cls</b>.
+      <div class="note">
+        On the left you should now see <i>Modules › LL2PPFormat</i> and <i>Class Modules › AppEvents</i>.
+      </div>
+    </li>
+    <li>Close the VBA editor (the X at the top right). You're back in PowerPoint.</li>
+    <li>
+      Choose <span class="ui">File › Save As › Browse</span>. Under <b>Save as type</b> pick
+      <b>PowerPoint Add-in (*.ppam)</b>, name it <b>LL2PP</b> and click Save.
+      <div class="note">PowerPoint switches to its own AddIns folder when you pick that type. Keep that folder.</div>
+    </li>
+    <li>Close the blank presentation. If it asks to save, choose <b>Don't Save</b>.</li>
+    <li>
+      Choose <span class="ui">File › Options › Add-ins</span>. At the bottom, next to <b>Manage</b>, pick
+      <b>PowerPoint Add-ins</b> and click <b>Go…</b>. Click <b>Add New…</b>, pick <b>LL2PP.ppam</b> and click
+      Open. If a security notice appears, click <b>Enable Macros</b>. Then click Close.
+    </li>
+    <li>Done: an <b>Add-ins</b> tab now appears in PowerPoint with a <span class="ui">Format LL2PP deck</span> button.</li>
+  </ol>
+
+  <h2>USING IT</h2>
+  <ol>
+    <li>Download a deck from LL2PP and open it.</li>
+    <li>If a yellow bar says <i>Protected View</i>, click <b>Enable Editing</b>.</li>
+    <li>The text is formatted by itself. <b>Save the deck</b> to keep it.</li>
+  </ol>
+  <div class="box">
+    <b>Nothing happened?</b> Click <span class="ui">Add-ins › Format LL2PP deck</span>. The button also works
+    on decks made before the add-in existed. If the button is missing too, restart PowerPoint.
+  </div>
+
+  <h2>GOOD TO KNOW</h2>
+  <ul>
+    <li>It only touches decks made by LL2PP (they carry a hidden marker). Your other presentations are left alone.</li>
+    <li>A deck is formatted once. After you've saved it, opening it again changes nothing.</li>
+    <li>The old macro library isn't needed for LL2PP decks any more.</li>
+    <li>To remove the add-in: <span class="ui">File › Options › Add-ins › Manage: PowerPoint Add-ins › Go…</span>, pick LL2PP and click Remove.</li>
+  </ul>
+</main>
+</body>
+</html>

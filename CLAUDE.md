@@ -57,6 +57,13 @@ need a service worker for that.
   13.5pt degree bullets in Calibri; `pptxFinish.ts` swaps in the company theme (`src/assets/pptx-theme.xml`,
   taken from a macro-processed deck) and sets the degree bullets to Arial. It was verified paragraph by
   paragraph against a deck the macro had processed; keep it that way. Don't reintroduce the `>>>` markers.
+- PowerPoint can only shrink overflowing text (normAutofit) itself, when it lays the text out again; the app
+  can't compute it (tried, unreliable). So decks carry a hidden custom document property `LL2PP` = `format`
+  (`pptxFinish.ts`), and the owner's PowerPoint add-in (`public/addin/`: `LL2PPFormat.bas` + `AppEvents.cls`,
+  setup page at `/addin/`, linked in the footer) formats such decks on open and sets it to `formatted`. The
+  property name/values must match on both sides. The add-in files must stay ASCII with CRLF (`.gitattributes`)
+  because they're imported into the Windows VBA editor. A `.pptm` with embedded macros was rejected: PowerPoint
+  has no run-on-open and Office blocks macros in downloaded files.
 - Bound CVs: an extraction request carries 1-5 `documents` (text or PDF) for one candidate; several
   documents are combined into one profile (`worker/extract.ts`). The owner binds files in the BIND CVs
   pop-up; name similarity (`src/services/bindSuggestions.ts`) only ever suggests, because two people can
