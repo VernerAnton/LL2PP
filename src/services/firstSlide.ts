@@ -25,3 +25,17 @@ export function formatSlideDate(date: Date): string {
 export function firstSlideText(position: string, date: Date): string {
   return ['LONGLIST', position.trim(), formatSlideDate(date)].filter(Boolean).join('\n');
 }
+
+/**
+ * A safe .pptx file name from what the owner typed: characters Windows doesn't allow in file
+ * names are replaced, and ".pptx" is added if missing. Falls back to `fallback` when empty.
+ */
+export function deckFileName(typed: string, fallback: string): string {
+  const base = (typed.trim() || fallback)
+    .replace(/\.pptx$/i, '')
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 150);
+  return `${base || 'Longlist'}.pptx`;
+}

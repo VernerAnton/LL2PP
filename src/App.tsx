@@ -24,6 +24,7 @@ import { useAppUpdate } from './useAppUpdate';
 import { APP_VERSION } from './version';
 import { StorageService } from './services/storageService';
 import { PDFService, hasUsableText } from './services/pdfService';
+import { formatSlideDate } from './services/firstSlide';
 import { AIService, type ExtractionResult, type ThinkingLevel } from './services/aiService';
 import type { Theme, ActualTheme, ProcessingStatus, CandidateData, ProcessingError, ParseMode, ConcurrencyLevel } from './types';
 
@@ -508,6 +509,7 @@ function App() {
           position={position}
           client={clients.find((c) => c.id === firstSlideClientId) ?? null}
           theme={actualTheme}
+          suggestedName={['Longlist', position.trim(), formatSlideDate(new Date())].filter(Boolean).join(' - ')}
         />
       )}
 
