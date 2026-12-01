@@ -45,7 +45,12 @@ export class SlideGenerator {
   /**
    * Main function to generate the presentation
    */
-  static async generate(candidates: CandidateData[], firstSlide: FirstSlideOptions, deck: DeckDesign): Promise<GenerationResult> {
+  static async generate(
+    candidates: CandidateData[],
+    firstSlide: FirstSlideOptions,
+    deck: DeckDesign,
+    fileName: string
+  ): Promise<GenerationResult> {
     try {
       // Validate input
       if (!candidates || candidates.length === 0) {
@@ -95,7 +100,7 @@ export class SlideGenerator {
       this.addLastSlide(prs, deck.backgrounds.last);
 
       // 6. Save with descriptive filename
-      const filename = `Candidates_${candidates.length}_${new Date().toISOString().slice(0, 10)}.pptx`;
+      const filename = fileName; // chosen by the owner in the download pop-up
       console.log(`💾 Saving presentation: ${filename}`);
       const pptx = (await prs.write({ outputType: 'arraybuffer' })) as ArrayBuffer;
       downloadBlob(await finishDeck(pptx), filename);
