@@ -1,5 +1,5 @@
 // The slide design: one JSON document in D1, uploaded backgrounds in R2.
-import { BUILT_IN_DESIGN, SLIDE_KINDS, validateDesign, type SlideDesign, type SlideKind } from '../src/shared/design';
+import { BUILT_IN_DESIGN, SLIDE_KINDS, normalizeDesign, validateDesign, type SlideDesign, type SlideKind } from '../src/shared/design';
 import { HttpError, json } from './http';
 
 const MAX_BACKGROUND_BYTES = 10 * 1024 * 1024;
@@ -11,7 +11,7 @@ const backgroundKey = (kind: SlideKind) => `design/${kind}`;
 
 async function loadDesign(env: Env): Promise<SlideDesign> {
   const row = await env.DB.prepare('SELECT data FROM design WHERE id = 1').first<{ data: string }>();
-  return row ? (JSON.parse(row.data) as SlideDesign) : BUILT_IN_DESIGN;
+  return row ? normalizeDesign(JSON.parse(row.data) as SlideDesign) : BUILT_IN_DESIGN;
 }
 
 export async function handleDesign(request: Request, env: Env, parts: string[]): Promise<Response> {
@@ -71,11 +71,23 @@ export async function handleDesign(request: Request, env: Env, parts: string[]):
         throw new HttpError(400, `The ${kind} slide background changed in the meantime; reload the page`);
       }
     }
+    // Only the known fields are stored
+    const first = next.firstSlide;
+    const last = next.lastSlide;
     next = {
       size: next.size,
       backgrounds,
-      firstSlide: next.firstSlide,
+      firstSlide: first && {
+        textBox: first.textBox,
+        logoArea: first.logoArea,
+        namesBox: first.namesBox,
+        names: typeof first.names === 'string' ? first.names.replace(/\r\n?/g, '\n') : first.names,
+      },
       contentSlide: next.contentSlide,
+      lastSlide: last && {
+        contactBox: last.contactBox,
+        contact: typeof last.contact === 'string' ? last.contact.replace(/\r\n?/g, '\n') : last.contact,
+      },
     };
     const problem = validateDesign(next);
     if (problem) throw new HttpError(400, problem);

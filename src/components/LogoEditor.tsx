@@ -3,7 +3,14 @@ import type { ActualTheme } from '../types';
 import type { Client, PixelRect, SlideBox } from '../shared/apiTypes';
 import { autoTrim, cropToPng, loadImage, prepareOriginal } from '../services/imageTools';
 import { deleteLogo, originalLogoUrl, saveLogo } from '../services/clientsService';
-import { FIRST_SLIDE_FONT_PT, defaultLogoPlacement, firstSlideText } from '../services/firstSlide';
+import {
+  LONGLIST_TEXT_STYLE,
+  NAMES_TEXT_STYLE,
+  defaultLogoPlacement,
+  firstSlideText,
+  slideTextLines,
+  type SlideTextStyle,
+} from '../services/firstSlide';
 import { backgroundUrl, useDesign } from '../services/designService';
 import { SLIDE_DIMENSIONS } from '../shared/design';
 import { clamp, handleStyle, startDrag } from './dragUtils';
@@ -354,6 +361,7 @@ function PlaceView({
   const design = useDesign();
   const { width: SLIDE_WIDTH, height: SLIDE_HEIGHT } = SLIDE_DIMENSIONS[design.size];
   const textBox = design.firstSlide.textBox;
+  const namesBox = design.firstSlide.namesBox;
   const pctX = (inches: number) => `${(inches / SLIDE_WIDTH) * 100}%`;
   const pctY = (inches: number) => `${(inches / SLIDE_HEIGHT) * 100}%`;
 
@@ -417,6 +425,19 @@ function PlaceView({
           pointerEvents: 'none',
         }}
       />
+      <img
+        src={exampleTextImage(design.firstSlide.names, namesBox.w, namesBox.h, NAMES_TEXT_STYLE)}
+        alt=""
+        draggable={false}
+        style={{
+          position: 'absolute',
+          left: pctX(namesBox.x),
+          top: pctY(namesBox.y),
+          width: pctX(namesBox.w),
+          height: pctY(namesBox.h),
+          pointerEvents: 'none',
+        }}
+      />
 
       {logoUrl && (
         <div
@@ -442,21 +463,34 @@ function PlaceView({
 }
 
 /**
- * The first slide's text block as an SVG image, in hundredths of an inch: right-aligned,
- * bold, 18pt (0.25 in), the same box as on the real slide.
+ * A text block of the first or last slide as an SVG image, in hundredths of an inch, styled and
+ * placed as on the real slide (the box is the same size as the slide's text box).
  */
-export function exampleTextImage(text: string, boxW: number, boxH: number): string {
+export function exampleTextImage(
+  text: string,
+  boxW: number,
+  boxH: number,
+  style: SlideTextStyle = LONGLIST_TEXT_STYLE
+): string {
   const w = boxW * 100;
   const h = boxH * 100;
-  const size = (FIRST_SLIDE_FONT_PT / 72) * 100;
+  const toUnits = (pt: number) => (pt / 72) * 100;
+  const size = toUnits(style.sizePt);
+  const [mTop, mRight, mBottom, mLeft] = style.marginPt.map(toUnits);
+  const lines = slideTextLines(text);
+  const lineHeight = size * 1.2;
+  const top = style.valign === 'middle' ? mTop + (h - mTop - mBottom - lines.length * lineHeight) / 2 : mTop;
+  const x = style.align === 'right' ? w - mRight : mLeft;
   const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const lines = text
-    .split('\n')
-    .map((line, i) => `<text x="${w}" y="${size * (0.9 + i * 1.2)}">${escape(line)}</text>`)
+  const body = lines
+    .map((line, i) => {
+      const bold = style.bold === 'all' || (style.bold === 'first-line' && i === 0);
+      return `<text x="${x}" y="${top + size * 0.9 + i * lineHeight}" font-weight="${bold ? 'bold' : 'normal'}">${escape(line)}</text>`;
+    })
     .join('');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
-    `<g font-family="Calibri, Carlito, Arial, sans-serif" font-weight="bold" font-size="${size}" text-anchor="end" fill="#000">` +
-    `${lines}</g></svg>`;
+    `<g font-family="Calibri, Carlito, Arial, sans-serif" font-size="${size}" text-anchor="${style.align === 'right' ? 'end' : 'start'}" fill="#${style.color}">` +
+    `${body}</g></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

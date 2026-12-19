@@ -25,11 +25,21 @@ export interface SlideDesign {
   firstSlide: {
     textBox: SlideBox; // LONGLIST / position / date
     logoArea: SlideBox; // where a newly uploaded client logo is fitted
+    namesBox: SlideBox; // the team's names
+    names: string; // one name per line; empty = no names
   };
   contentSlide: {
     slots: CandidateSlot[]; // four candidates per slide
   };
+  lastSlide: {
+    contactBox: SlideBox; // contact person's details
+    contact: string; // one item per line, the first (the name) in bold; empty = none
+  };
 }
+
+/** Limits for the names and contact text */
+export const MAX_SLIDE_TEXT_CHARS = 400;
+export const MAX_SLIDE_TEXT_LINES = 8;
 
 export const CANDIDATES_PER_SLIDE = 4;
 
@@ -39,6 +49,9 @@ export const BUILT_IN_DESIGN: SlideDesign = {
   firstSlide: {
     textBox: { x: 2.72, y: 5.5, w: 4.13, h: 1.24 },
     logoArea: { x: 2.62, y: 4.72, w: 2.9, h: 0.8 },
+    // The black box of the built-in first slide (these names used to be part of the image)
+    namesBox: { x: 7.16, y: 4.57, w: 2.17, h: 2.17 },
+    names: 'Leena Mollberg\nOlli-Pekka Mollberg\nTuomas Sederholm',
   },
   contentSlide: {
     slots: [
@@ -48,7 +61,35 @@ export const BUILT_IN_DESIGN: SlideDesign = {
       { education: { x: 0.64, y: 5.89, w: 3.94, h: 1.55 }, experience: { x: 4.81, y: 5.89, w: 5.18, h: 1.55 } },
     ],
   },
+  lastSlide: {
+    // The white box of the built-in last slide (this text used to be part of the image)
+    contactBox: { x: 2.71, y: 4.43, w: 4.4, h: 2.26 },
+    contact: 'Tuomas Sederholm\n+358 400 101 200\ntuomas.sederholm@suorahakutoimisto.fi',
+  },
 };
+
+/**
+ * A stored design with anything added since it was saved filled in. A design saved before the
+ * names and contact became text gets the built-in boxes (stretched to its size), and the built-in
+ * text only where it uses the built-in background: an uploaded background may have the names in it.
+ */
+export function normalizeDesign(stored: SlideDesign): SlideDesign {
+  const defaults = rescaleDesign({ ...BUILT_IN_DESIGN, size: '4:3' }, stored.size);
+  const first = stored.firstSlide ?? defaults.firstSlide;
+  const last: Partial<SlideDesign['lastSlide']> = stored.lastSlide ?? {};
+  return {
+    ...stored,
+    firstSlide: {
+      ...first,
+      namesBox: first.namesBox ?? defaults.firstSlide.namesBox,
+      names: first.names ?? (stored.backgrounds.first === null ? BUILT_IN_DESIGN.firstSlide.names : ''),
+    },
+    lastSlide: {
+      contactBox: last.contactBox ?? defaults.lastSlide.contactBox,
+      contact: last.contact ?? (stored.backgrounds.last === null ? BUILT_IN_DESIGN.lastSlide.contact : ''),
+    },
+  };
+}
 
 /** Built-in background images, served with the app */
 export const BUILT_IN_BACKGROUNDS: Record<SlideKind, string> = {
@@ -74,10 +115,16 @@ export function rescaleDesign(design: SlideDesign, size: SlideSize): SlideDesign
   return {
     ...design,
     size,
-    firstSlide: { textBox: scale(design.firstSlide.textBox), logoArea: scale(design.firstSlide.logoArea) },
+    firstSlide: {
+      ...design.firstSlide,
+      textBox: scale(design.firstSlide.textBox),
+      logoArea: scale(design.firstSlide.logoArea),
+      namesBox: scale(design.firstSlide.namesBox),
+    },
     contentSlide: {
       slots: design.contentSlide.slots.map((s) => ({ education: scale(s.education), experience: scale(s.experience) })),
     },
+    lastSlide: { ...design.lastSlide, contactBox: scale(design.lastSlide.contactBox) },
   };
 }
 
@@ -88,6 +135,8 @@ export function validateDesign(design: SlideDesign): string | null {
   const boxes: [string, SlideBox][] = [
     ['first slide text', design.firstSlide?.textBox],
     ['first slide logo spot', design.firstSlide?.logoArea],
+    ['first slide names', design.firstSlide?.namesBox],
+    ['last slide contact', design.lastSlide?.contactBox],
     ...(design.contentSlide?.slots ?? []).flatMap((s, i): [string, SlideBox][] => [
       [`candidate ${i + 1} education`, s.education],
       [`candidate ${i + 1} name and experience`, s.experience],
@@ -105,6 +154,14 @@ export function validateDesign(design: SlideDesign): string | null {
       b.x + b.w <= width + 0.01 &&
       b.y + b.h <= height + 0.01;
     if (!ok) return `The ${name} box is outside the slide or too small`;
+  }
+  for (const [name, text] of [
+    ['names', design.firstSlide?.names],
+    ['contact details', design.lastSlide?.contact],
+  ] as const) {
+    if (typeof text !== 'string') return `The ${name} are missing`;
+    if (text.length > MAX_SLIDE_TEXT_CHARS) return `The ${name} are too long (max ${MAX_SLIDE_TEXT_CHARS} characters)`;
+    if (text.split('\n').length > MAX_SLIDE_TEXT_LINES) return `The ${name} have too many lines (max ${MAX_SLIDE_TEXT_LINES})`;
   }
   for (const kind of SLIDE_KINDS) {
     const v = design.backgrounds?.[kind];

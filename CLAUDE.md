@@ -52,6 +52,12 @@ need a service worker for that.
   backgrounds in R2, edited on the DESIGN tab. Read positions from the design (`useDesign()`), never hard-code
   them. The slide size comes from the backgrounds' proportions (4:3 or 16:9); a 16:9 design needs all three
   backgrounds uploaded because the built-in ones are 4:3.
+- The team's names (first slide) and the contact person (last slide) are text in the design
+  (`firstSlide.names`, `lastSlide.contact`), written as editable text boxes in the styles in
+  `src/services/firstSlide.ts` (measured from the original template images). The built-in backgrounds had
+  this text baked in; it was painted out, so don't put names back into the images. `normalizeDesign` fills
+  these in for designs saved before; an uploaded background may contain names, so those get empty text.
+  PptxGenJS reads a margin array as [left, right, bottom, top], not the documented order.
 - The decks come out finished: the formatting the owner's old PowerPoint macro (FormatEducationBoxes +
   ApplyTemplate) applied is built in. `slideGenerator.ts` writes bold institution paragraphs and real
   13.5pt degree bullets in Calibri; `pptxFinish.ts` swaps in the company theme (`src/assets/pptx-theme.xml`,
