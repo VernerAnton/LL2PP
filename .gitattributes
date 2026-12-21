@@ -1,0 +1,3 @@
+# The PowerPoint add-in files are imported into the VBA editor on Windows, which wants CRLF
+public/addin/*.bas text eol=crlf
+public/addin/*.cls text eol=crlf

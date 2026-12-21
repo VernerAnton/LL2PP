@@ -5,7 +5,14 @@ import type { CandidateData } from '../types';
 import { layoutConfig } from './layoutConfig';
 import type { SlideBox } from '../shared/apiTypes';
 import { CANDIDATES_PER_SLIDE, SLIDE_DIMENSIONS, type CandidateSlot, type SlideDesign, type SlideKind } from '../shared/design';
-import { FIRST_SLIDE_FONT_PT, firstSlideText } from './firstSlide';
+import {
+  CONTACT_TEXT_STYLE,
+  FIRST_SLIDE_FONT_PT,
+  NAMES_TEXT_STYLE,
+  firstSlideText,
+  slideTextLines,
+  type SlideTextStyle,
+} from './firstSlide';
 import { downloadBlob, finishDeck } from './pptxFinish';
 
 /** Every text box uses Calibri, as the template does */
@@ -97,7 +104,7 @@ export class SlideGenerator {
       }
 
       // 5. Add Last Slide (conclusion/outro slide)
-      this.addLastSlide(prs, deck.backgrounds.last);
+      this.addLastSlide(prs, deck);
 
       // 6. Save with descriptive filename
       const filename = fileName; // chosen by the owner in the download pop-up
@@ -311,14 +318,42 @@ export class SlideGenerator {
       wrap: true,
       margin: 0
     });
+
+    // The team's names: real text, so they can be edited in PowerPoint
+    this.addStyledText(slide, deck.design.firstSlide.names, deck.design.firstSlide.namesBox, NAMES_TEXT_STYLE);
   }
 
   /**
-   * Last slide: background image only
+   * Last slide: background image and the contact person's details (editable text)
    */
-  private static addLastSlide(prs: any, background: BackgroundImage): void {
+  private static addLastSlide(prs: any, deck: DeckDesign): void {
     const slide = prs.addSlide();
-    slide.addImage({ ...this.imageSource(background), x: 0, y: 0, w: '100%', h: '100%' });
+    slide.addImage({ ...this.imageSource(deck.backgrounds.last), x: 0, y: 0, w: '100%', h: '100%' });
+    this.addStyledText(slide, deck.design.lastSlide.contact, deck.design.lastSlide.contactBox, CONTACT_TEXT_STYLE);
+  }
+
+  /** A names/contact text block, one paragraph per line; nothing when the text is empty */
+  private static addStyledText(slide: any, text: string, box: SlideBox, style: SlideTextStyle): void {
+    const lines = slideTextLines(text);
+    if (lines.length === 0) return;
+    const runs = lines.map((line, i) => ({
+      text: line,
+      options: {
+        bold: style.bold === 'all' || (style.bold === 'first-line' && i === 0),
+        breakLine: i < lines.length - 1,
+      },
+    }));
+    slide.addText(runs, {
+      ...box,
+      align: style.align,
+      valign: style.valign,
+      fontFace: FONT_FACE,
+      fontSize: style.sizePt,
+      color: style.color,
+      wrap: true,
+      // PptxGenJS reads a margin array as [left, right, bottom, top] (checked in the XML it writes)
+      margin: [style.marginPt[3], style.marginPt[1], style.marginPt[2], style.marginPt[0]],
+    });
   }
 
   /** PptxGenJS image source: a path, or data as "image/png;base64,..." */

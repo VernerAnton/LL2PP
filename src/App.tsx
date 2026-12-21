@@ -598,6 +598,11 @@ function App() {
         <div style={{ marginTop: '0.25rem', fontSize: '0.7rem' }}>
           build {__BUILD_COMMIT__} · {__BUILD_TIME__}
         </div>
+        <div style={{ marginTop: '0.5rem', fontSize: '0.7rem' }}>
+          <a href="/addin/" target="_blank" rel="noopener" style={{ color: 'inherit' }}>
+            PowerPoint add-in (set up once per computer)
+          </a>
+        </div>
       </div>
 
       {update.needRefresh && (
