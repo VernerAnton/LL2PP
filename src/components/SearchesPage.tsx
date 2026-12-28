@@ -674,7 +674,14 @@ export function SearchesPage({ clients, thinkingLevel, concurrencyLevel, theme }
           client={client}
           theme={theme}
           onGenerated={() => setDownloaded(true)}
-          suggestedName={`${search.name} - ${formatSlideDate(new Date())}`}
+          suggestedName={[
+            search.name,
+            // The client too, unless the search's name already has it
+            client && !search.name.toLowerCase().includes(client.name.trim().toLowerCase()) ? client.name.trim() : '',
+            formatSlideDate(new Date()),
+          ]
+            .filter(Boolean)
+            .join(' - ')}
         />
       )}
 
