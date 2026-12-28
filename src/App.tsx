@@ -509,7 +509,14 @@ function App() {
           position={position}
           client={clients.find((c) => c.id === firstSlideClientId) ?? null}
           theme={actualTheme}
-          suggestedName={['Longlist', position.trim(), formatSlideDate(new Date())].filter(Boolean).join(' - ')}
+          suggestedName={[
+            'Longlist',
+            clients.find((c) => c.id === firstSlideClientId)?.name.trim(),
+            position.trim(),
+            formatSlideDate(new Date()),
+          ]
+            .filter(Boolean)
+            .join(' - ')}
         />
       )}
 
